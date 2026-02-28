@@ -1,39 +1,48 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { CreateNoteDto } from './dto/create-note.dto';
-import { Note } from './entities/note.entity';
+import { Injectable } from '@nestjs/common';
+
+export interface Note {
+  id: string;
+  createdAt: Date;
+  [key: string]: any;
+}
 
 @Injectable()
 export class NotesService {
   private notes: Note[] = [];
-  private currentId = 1;
 
-  create(createNoteDto: CreateNoteDto): Note {
-    const note: Note = {
-      id: this.currentId++,
-      text: createNoteDto.text,
-      createdAt: new Date().toISOString(),
-    };
-    this.notes.push(note);
-    return note;
-  }
-
-  findAll(): Note[] {
+  findAll() {
     return this.notes;
   }
 
-  findOne(id: number): Note {
-    const note = this.notes.find((note) => note.id === id);
-    if (!note) {
-      throw new NotFoundException(`Note with ID ${id} not found`);
-    }
-    return note;
+  findOne(id: string) {
+    return this.notes.find(note => note.id === id);
   }
 
-  remove(id: number): void {
-    const index = this.notes.findIndex((note) => note.id === id);
-    if (index === -1) {
-      throw new NotFoundException(`Note with ID ${id} not found`);
+  create(createNoteDto: any) {
+    const newNote = {
+      id: Date.now().toString(),
+      ...createNoteDto,
+      createdAt: new Date(),
+    };
+    this.notes.push(newNote);
+    return newNote;
+  }
+
+  update(id: string, updateNoteDto: any) {
+    const noteIndex = this.notes.findIndex(note => note.id === id);
+    if (noteIndex > -1) {
+      this.notes[noteIndex] = { ...this.notes[noteIndex], ...updateNoteDto };
+      return this.notes[noteIndex];
     }
-    this.notes.splice(index, 1);
+    return null;
+  }
+
+  remove(id: string) {
+    const noteIndex = this.notes.findIndex(note => note.id === id);
+    if (noteIndex > -1) {
+      const removed = this.notes.splice(noteIndex, 1);
+      return removed[0];
+    }
+    return null;
   }
 }

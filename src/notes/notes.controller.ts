@@ -1,41 +1,32 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Delete,
-  Body,
-  Param,
-  HttpCode,
-  HttpStatus,
-  ParseIntPipe,
-} from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, Param } from '@nestjs/common';
 import { NotesService } from './notes.service';
-import { CreateNoteDto } from './dto/create-note.dto';
-import { Note } from './entities/note.entity';
 
 @Controller('notes')
 export class NotesController {
   constructor(private readonly notesService: NotesService) {}
 
-  @Post()
-  @HttpCode(HttpStatus.CREATED)
-  create(@Body() createNoteDto: CreateNoteDto): Note {
-    return this.notesService.create(createNoteDto);
-  }
-
   @Get()
-  findAll(): Note[] {
+  findAll() {
     return this.notesService.findAll();
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseIntPipe) id: number): Note {
+  findOne(@Param('id') id: string) {
     return this.notesService.findOne(id);
   }
 
+  @Post()
+  create(@Body() createNoteDto: any) {
+    return this.notesService.create(createNoteDto);
+  }
+
+  @Put(':id')
+  update(@Param('id') id: string, @Body() updateNoteDto: any) {
+    return this.notesService.update(id, updateNoteDto);
+  }
+
   @Delete(':id')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  remove(@Param('id', ParseIntPipe) id: number): void {
-    this.notesService.remove(id);
+  remove(@Param('id') id: string) {
+    return this.notesService.remove(id);
   }
 }
